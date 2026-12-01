@@ -58,7 +58,7 @@ func TestNew_bool(t *testing.T) {
 	}
 }
 
-func Test_nullable_Get_string(t *testing.T) {
+func TestNullableGetString(t *testing.T) {
 	type args struct {
 		n *Nullable[string]
 	}
@@ -85,18 +85,18 @@ func Test_nullable_Get_string(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gotV, gotOk := nullable_Get(tt.args.n)
+			gotV, gotOk := tt.args.n.Get()
 			if !reflect.DeepEqual(gotV, tt.wantV) {
-				t.Errorf("nullable_Get() gotV = %v, want %v", gotV, tt.wantV)
+				t.Errorf("Get() gotV = %v, want %v", gotV, tt.wantV)
 			}
 			if gotOk != tt.wantOk {
-				t.Errorf("nullable_Get() gotOk = %v, want %v", gotOk, tt.wantOk)
+				t.Errorf("Get() gotOk = %v, want %v", gotOk, tt.wantOk)
 			}
 		})
 	}
 }
 
-func Test_nullable_Set_int(t *testing.T) {
+func TestNullableSetInt(t *testing.T) {
 	type args struct {
 		n *Nullable[int]
 		v int
@@ -123,10 +123,25 @@ func Test_nullable_Set_int(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			nullable_Set(tt.args.n, tt.args.v)
-			if got, _ := tt.args.n.Get(); !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("nullable_Set() got = %v, want %v", got, tt.want)
+			tt.args.n.Set(tt.args.v)
+			if got, ok := tt.args.n.Get(); got != tt.want || !ok {
+				t.Errorf("Get() after Set = (%v, %v), want (%v, true)", got, ok, tt.want)
 			}
 		})
+	}
+}
+
+func TestNullableSetZeroAndNull(t *testing.T) {
+	var n Nullable[int]
+	if got, ok := n.Get(); got != 0 || ok {
+		t.Fatalf("zero value Get() = (%d, %t), want (0, false)", got, ok)
+	}
+	n.Set(0)
+	if got, ok := n.Get(); got != 0 || !ok {
+		t.Fatalf("Get() after Set(0) = (%d, %t), want (0, true)", got, ok)
+	}
+	n.Null()
+	if got, ok := n.Get(); got != 0 || ok {
+		t.Errorf("Get() after Null() = (%d, %t), want (0, false)", got, ok)
 	}
 }
